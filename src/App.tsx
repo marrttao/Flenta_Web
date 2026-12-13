@@ -58,14 +58,19 @@ function App()
                     <Route path="/savings" element={<AppRoutes/>}/>
                     <Route path="/notifications" element={<AppRoutes/>}/>
                     <Route path="/payments" element={<AppRoutes/>}/>
+                    <Route path="/top-up" element={<AppRoutes/>}/>
+                    <Route path="/statement" element={<AppRoutes/>}/>
+                    <Route path="/transactions" element={<AppRoutes/>}/>
 					<Route path="/support" element={<AppRoutes/>}/>
 					<Route path="/settings" element={<AppRoutes/>}/>
+					<Route path="/settings/sessions" element={<AppRoutes/>}/>
 					<Route path="/admin" element={<AppRoutes/>}/>
 					<Route path="/admin/clients" element={<AppRoutes/>}/>
                     <Route path="/admin/clients/:id" element={<AppRoutes/>}/>
                     <Route path="/admin/kyc" element={<AppRoutes/>}/>
                     <Route path="/admin/transactions" element={<AppRoutes/>}/>
                     <Route path="/admin/support" element={<AppRoutes/>}/>
+                    <Route path="/admin/settings" element={<AppRoutes/>}/>
                     <Route path="/admin/notifications" element={<AppRoutes/>}/>
 
 
