@@ -1,3 +1,4 @@
+
 import { useCallback, useEffect, useState, useMemo, useRef, type ReactNode } from 'react';
 
 import { useOperationConfirmation } from '../ui/OperationConfirmation'
@@ -161,18 +162,18 @@ function AuthProvider({ children }: AuthProviderProps)
 		[refreshCurrentSession, confirm, acceptSession]
 	)
 
-    const verifyMfa = useCallback(async (factorId: string, code: string) => {
-        const original = session.current
-        const currentVersion = version.current
-        if (!original) throw new Error('Sign in first.')
-        const upgraded = await request<AuthSession>('/api/auth/mfa/verify', { method: 'POST', body: { factorId, code } })
-        if (version.current !== currentVersion || session.current?.user.id !== original.user.id) return
-        if (upgraded.user.id !== original.user.id || !upgraded.user.mfaVerified) throw new Error('Authenticator confirmation failed.')
-        version.current += 1
-        acceptSession(upgraded)
-    }, [request, acceptSession])
+	const verifyMfa = useCallback(async (factorId: string, code: string) => {
+		const original = session.current
+		const currentVersion = version.current
+		if (!original) throw new Error('Sign in first.')
+		const upgraded = await request<AuthSession>('/api/auth/mfa/verify', { method: 'POST', body: { factorId, code } })
+		if (version.current !== currentVersion || session.current?.user.id !== original.user.id) return
+		if (upgraded.user.id !== original.user.id || !upgraded.user.mfaVerified) throw new Error('Authenticator confirmation failed.')
+		version.current += 1
+		acceptSession(upgraded)
+	}, [request, acceptSession])
 
-    const login = useCallback
+	const login = useCallback
 	(
 		async (email: string, password: string) =>
 		{
@@ -222,17 +223,28 @@ function AuthProvider({ children }: AuthProviderProps)
 	(
 		async (email: string) =>
 		{
-			const codeChallenge = await startPkce();
-			await authApi.recover({ email, codeChallenge });
+			await authApi.recover({ email });
 		},
 		[]
 	);
+
+	const verifyRecoveryCode = useCallback
+	(
+		async (email: string, code: string) =>
+		{
+			const value = await (authApi.verifyRecovery({ email, code }) as Promise<AuthSession>);
+			version.current++;
+			acceptSession(value);
+		},
+		[acceptSession]
+	);
+
 	const exchangeCode = useCallback
 	(
 		async (code: string) =>
 		{
 			const value = await (authApi.exchange(code, getVerifier()) as Promise<AuthSession>);
-			
+
 			clearVerifier();
 			version.current++;
 			acceptSession(value);
@@ -328,8 +340,8 @@ function AuthProvider({ children }: AuthProviderProps)
 
 	const value = useMemo<AuthContextValue>
 	(
-		() => ({ user, kycEpoch, isRestoringSession, sessionInfo, request, verifyMfa, login, register, recover, exchangeCode, logout, updateUser, refreshSession }),
-		[user, kycEpoch, isRestoringSession, sessionInfo, request, verifyMfa, login, register, recover, exchangeCode, logout, updateUser, refreshSession]
+		() => ({ user, kycEpoch, isRestoringSession, sessionInfo, request, verifyMfa, login, register, recover, verifyRecoveryCode, exchangeCode, logout, updateUser, refreshSession }),
+		[user, kycEpoch, isRestoringSession, sessionInfo, request, verifyMfa, login, register, recover, verifyRecoveryCode, exchangeCode, logout, updateUser, refreshSession]
 	);
 
 

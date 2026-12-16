@@ -53,6 +53,7 @@ interface AuthContextValue
 	register: (email: string, password: string, displayName: string, contactPhone?: string) => Promise<AuthRegisterResult>;
 
 	recover: (email: string) => Promise<void>;
+	verifyRecoveryCode: (email: string, code: string) => Promise<void>;
 	exchangeCode: (code: string) => Promise<void>;
 	
 	logout: () => Promise<void>;
